@@ -5,19 +5,29 @@ import org.bukkit.entity.Entity;
 import org.bukkit.plugin.Plugin;
 
 import java.util.concurrent.Executor;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public final class Schedulers {
     private final Plugin plugin;
     private final boolean folia;
     private final Executor sync;
-    private final Executor async;
+    private final ExecutorService async;
 
     public Schedulers(Plugin plugin) {
         this.plugin = plugin;
         this.folia = detectFolia();
         this.sync = this::runSync;
-        this.async = this::runAsync;
+        // Own pool, not the Bukkit async scheduler: Paper only starts async tasks on the next tick,
+        // so a main-thread join() on a storage future would wait forever.
+        AtomicInteger count = new AtomicInteger();
+        this.async = Executors.newFixedThreadPool(2, task -> {
+            Thread thread = new Thread(task, "RexRanks-IO-" + count.incrementAndGet());
+            thread.setDaemon(true);
+            return thread;
+        });
     }
 
     public static boolean detectFolia() {
@@ -39,6 +49,19 @@ public final class Schedulers {
 
     public Executor async() {
         return async;
+    }
+
+    public void shutdown() {
+        async.shutdown();
+        try {
+            if (!async.awaitTermination(10, TimeUnit.SECONDS)) {
+                plugin.getLogger().warning("Storage tasks still running after 10s; abandoning them.");
+                async.shutdownNow();
+            }
+        } catch (InterruptedException e) {
+            async.shutdownNow();
+            Thread.currentThread().interrupt();
+        }
     }
 
     public void runSync(Runnable task) {

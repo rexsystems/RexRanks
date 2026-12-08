@@ -179,6 +179,9 @@ public final class RexRanksPlugin extends JavaPlugin {
         if (editorService != null) {
             editorService.stop();
         }
+        if (schedulers != null) {
+            schedulers.shutdown();
+        }
         Storage storage = storageRef.get();
         if (storage != null) {
             storage.close();
