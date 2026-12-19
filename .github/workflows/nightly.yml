@@ -31,6 +31,19 @@ jobs:
           java-version: '21'
           cache: maven
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Build the web editor
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+
       - name: Generate nightly version
         id: version
         run: |
@@ -57,9 +70,9 @@ jobs:
       - name: Locate built JAR
         id: jar
         run: |
-          JAR=$(ls target/*.jar | grep -v 'original-' | grep -v 'sources' | grep -v 'javadoc' | head -n 1)
+          JAR=$(ls rexranks-plugin/target/*.jar | grep -v 'original-' | grep -v 'sources' | grep -v 'javadoc' | head -n 1)
           if [ -z "$JAR" ]; then
-            echo "::error::No JAR found in target/"
+            echo "::error::No JAR found in rexranks-plugin/target/"
             exit 1
           fi
           echo "path=$JAR" >> "$GITHUB_OUTPUT"
