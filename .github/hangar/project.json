@@ -1,0 +1,26 @@
+{
+  "name": "RexRanks",
+  "repo": "rexsystems/RexRanks",
+  "description": "Modern permissions for Minecraft servers",
+  "category": "admin_tools",
+  "keywords": [
+    "permissions",
+    "ranks",
+    "groups",
+    "prefix"
+  ],
+  "tags": [
+    "SUPPORTS_FOLIA"
+  ],
+  "files": [
+    {
+      "glob": "target/*.jar",
+      "platforms": [
+        "PAPER"
+      ]
+    }
+  ],
+  "min_versions": {
+    "PAPER": "1.20.4"
+  }
+}
